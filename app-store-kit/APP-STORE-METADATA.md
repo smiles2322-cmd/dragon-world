@@ -50,9 +50,9 @@ Adds the Obsidian Caldera and Stormspire flight realms and the Elder Chronicles 
 dragon,dragons,fantasy,flight,realm,sanctuary,pet,train,accessible,offline
 
 ## URLs (fill in after deploy)
-- Support URL: /support
-- Privacy Policy URL: /privacy
-- Marketing URL: /marketing
+- Support URL: https://dragon-world-one.vercel.app/support
+- Privacy Policy URL: https://dragon-world-one.vercel.app/privacy
+- Marketing URL: https://dragon-world-one.vercel.app/marketing
 
 ## In-App Purchase (proposal)
 - Reference Name: Elder Realms Unlock
@@ -65,3 +65,4 @@ dragon,dragons,fantasy,flight,realm,sanctuary,pet,train,accessible,offline
 - screenshots/iphone-6.9: 1320x2868 RGB
 - screenshots/iphone-6.5: 1242x2688 RGB
 - screenshots/ipad-13: 2064x2752 RGB
+- Terms of Use URL: https://dragon-world-one.vercel.app/terms
