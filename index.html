@@ -2,12 +2,266 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0908">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Dragon World: bond with six dragons in an obsidian volcanic realm, fly the Ember Current through glowing rings, and train at the cliffside grounds.">
 <title>Dragon World</title>
-<meta http-equiv="refresh" content="0; url=dragon-world.html">
-<link rel="canonical" href="dragon-world.html">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<p>Loading <a href="dragon-world.html">Dragon World</a>...</p>
-<script>location.replace("dragon-world.html");</script>
+<a class="skip" href="#main">Skip to the realm</a>
+<div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<div class="backdrop" aria-hidden="true">
+  <img src="img/valley.webp" alt="" class="backdrop-img">
+  <div class="backdrop-shade"></div>
+  <canvas id="embers" class="embers"></canvas>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Dragon World</span>
+  </div>
+  <p class="rider-chip" id="riderChip">Rider: Guest Rider</p>
+  <div class="top-actions">
+    <button type="button" class="icon-btn" id="voiceBtn" aria-pressed="false">Spoken Guide: Off</button>
+    <button type="button" class="icon-btn gold" id="elderBtn">Elder Realms</button>
+  </div>
+</header>
+
+<nav class="realm-nav" aria-label="Dragon World realms">
+  <ul>
+    <li><button type="button" data-view="gate" aria-current="page"><span class="nav-glyph" aria-hidden="true">I</span><span>Obsidian Gate</span></button></li>
+    <li><button type="button" data-view="sanctuary"><span class="nav-glyph" aria-hidden="true">II</span><span>Sanctuary</span></button></li>
+    <li><button type="button" data-view="flight"><span class="nav-glyph" aria-hidden="true">III</span><span>Ember Current</span></button></li>
+    <li><button type="button" data-view="trials"><span class="nav-glyph" aria-hidden="true">IV</span><span>Trials</span></button></li>
+    <li><button type="button" data-view="codex"><span class="nav-glyph" aria-hidden="true">V</span><span>Codex</span></button></li>
+  </ul>
+</nav>
+
+<main id="main" tabindex="-1">
+
+  <!-- GATE -->
+  <section class="view gate" id="view-gate" aria-labelledby="gateTitle">
+    <div class="gate-hero">
+      <img class="gate-dragon" src="img/ember.webp" alt="Ember, a crimson flame drake with amber eyes and curved horns, perched on black volcanic rock beneath a twilight sky.">
+      <div class="gate-copy">
+        <p class="kicker">The Obsidian Reaches</p>
+        <h1 id="gateTitle">Dragon World</h1>
+        <p class="lede">Six dragons keep the volcanic valley beyond the Obsidian Gate. Earn their trust, ride the warm Ember Current through rings of fire, and train until the cliffs know your name.</p>
+        <form class="rider-form" id="riderForm">
+          <label for="riderName">Your rider name</label>
+          <div class="rider-row">
+            <input id="riderName" name="riderName" type="text" maxlength="24" autocomplete="off" placeholder="For example, Rowan">
+            <button type="submit" class="btn primary">Enter the Realm</button>
+          </div>
+        </form>
+        <p class="fine">Everything in the sanctuary, the Ember Current, and the trials is free to play. Progress stays on this device.</p>
+      </div>
+    </div>
+    <div class="gate-cards" role="list" aria-label="Ways to play">
+      <div role="listitem" class="gate-card"><h2>Bond</h2><p>Pet, feed, play with, and rest each dragon. Favourite foods deepen the bond fastest.</p></div>
+      <div role="listitem" class="gate-card"><h2>Fly</h2><p>Hold to climb and release to glide through the Ember Current. Every ring passed is announced.</p></div>
+      <div role="listitem" class="gate-card"><h2>Train</h2><p>Run drills at the cliffside grounds, race the valley, and raise each dragon's level.</p></div>
+    </div>
+  </section>
+
+  <!-- SANCTUARY -->
+  <section class="view" id="view-sanctuary" aria-labelledby="sancTitle" hidden>
+    <div class="view-head">
+      <p class="kicker">Sanctuary of the Reaches</p>
+      <h1 id="sancTitle">Your Dragons</h1>
+      <p class="sub">Choose a dragon to bring her to the obsidian dais. Each has her own temper, favourite food, and way of saying thank you.</p>
+    </div>
+
+    <div class="dragon-strip" id="dragonStrip" role="radiogroup" aria-label="Choose your dragon"></div>
+
+    <div class="dais">
+      <figure class="dais-figure">
+        <img id="stageImg" src="img/ember.webp" alt="">
+        <div class="motes" id="motes" aria-hidden="true"></div>
+        <figcaption class="speech" id="speech">
+          <span class="speech-name" id="speechName">Ember speaks</span>
+          <span id="speechText">You came. Good. I was just warming this rock for us.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dais-panel">
+        <p class="species" id="pSpecies">Flame Drake, Volcanic Reaches</p>
+        <h2 id="pName">Ember</h2>
+        <p class="bio" id="pBio"></p>
+        <ul class="pills" aria-label="Dragon traits">
+          <li id="pTrait"></li><li id="pFood"></li><li id="pLevel"></li>
+        </ul>
+        <dl class="stats" id="stats"></dl>
+        <div class="actions" role="group" aria-label="Care for your dragon">
+          <button type="button" class="btn" id="actPet">Pet</button>
+          <button type="button" class="btn" id="actFeed" aria-expanded="false" aria-controls="foodRow">Feed</button>
+          <button type="button" class="btn" id="actPlay">Play</button>
+          <button type="button" class="btn" id="actRest">Rest</button>
+          <button type="button" class="btn primary wide" id="actRide">Ride the Ember Current</button>
+        </div>
+        <div class="food-row" id="foodRow" role="group" aria-label="Choose a treat" hidden></div>
+        <p class="satchel">Treats in your satchel: <b id="treatCount">5</b>. Win more in the trials.</p>
+      </div>
+    </div>
+
+    <section class="chronicle" aria-labelledby="chronTitle">
+      <h2 id="chronTitle">Sanctuary Chronicle</h2>
+      <ol id="log" class="log"></ol>
+    </section>
+  </section>
+
+  <!-- FLIGHT -->
+  <section class="view" id="view-flight" aria-labelledby="flightTitle" hidden>
+    <div class="view-head">
+      <p class="kicker">Sky Trial</p>
+      <h1 id="flightTitle">The Ember Current</h1>
+      <p class="sub">Hold anywhere on the sky, hold the Climb button, or hold the Space bar to rise on the warm current. Let go to glide. Steer your dragon through each glowing ring. Rings are announced as high, level, or low.</p>
+    </div>
+
+    <div class="realm-picker" role="radiogroup" aria-label="Flight realm">
+      <button type="button" role="radio" aria-checked="true" data-realm="valley" class="realm-opt">Valley Twilight<span>Free realm</span></button>
+      <button type="button" role="radio" aria-checked="false" data-realm="caldera" class="realm-opt locked-opt">Obsidian Caldera<span>Elder Realms</span></button>
+      <button type="button" role="radio" aria-checked="false" data-realm="storm" class="realm-opt locked-opt">Stormspire<span>Elder Realms</span></button>
+    </div>
+
+    <div class="flight-stage">
+      <canvas id="flight" width="900" height="1200" role="img" aria-label="Ember Current flight. Press Start Flight, then hold to climb and release to glide." tabindex="0"></canvas>
+      <div class="flight-hud" aria-hidden="true">
+        <span>Score <b id="fScore">0</b></span>
+        <span>Rings <b id="fRings">0</b></span>
+        <span>Best <b id="fBest">0</b></span>
+      </div>
+    </div>
+    <p class="sr-only" id="flightStatus">Flight not started.</p>
+
+    <div class="flight-controls">
+      <button type="button" class="btn primary" id="flightStart">Start Flight</button>
+      <button type="button" class="btn climb" id="climbBtn" aria-describedby="climbHint">Hold to Climb</button>
+      <button type="button" class="btn" id="flightRead">Read Flight Status</button>
+    </div>
+    <p class="fine" id="climbHint">Riding <b id="rideName">Ember</b>. Keyboard: hold Space or the Up arrow to climb. Screen reader users can tap and hold the Climb button.</p>
+  </section>
+
+  <!-- TRIALS -->
+  <section class="view" id="view-trials" aria-labelledby="trialsTitle" hidden>
+    <div class="view-head">
+      <p class="kicker">Cliffside Grounds</p>
+      <h1 id="trialsTitle">Trials of the Reaches</h1>
+      <p class="sub">Play and train with <b id="trialsDragon">Ember</b>. Trials earn treats and experience.</p>
+    </div>
+
+    <div class="trial-grid">
+      <section class="trial" aria-labelledby="fetchTitle">
+        <h2 id="fetchTitle">Sky Fetch</h2>
+        <p>A glowing orb glides back and forth along the ledge. Catch it while it is inside the marked centre. The orb's position is announced as left, centre, or right.</p>
+        <div class="fetch-track" aria-hidden="true"><div class="fetch-zone"></div><div class="fetch-ball" id="fetchBall"></div></div>
+        <p class="fetch-readout">Orb position: <b id="fetchPos">centre</b>. Last catch: <b id="fetchResult">none yet</b>. Catches: <b id="fetchWins">0</b>.</p>
+        <div class="row-btns">
+          <button type="button" class="btn primary" id="fetchBtn">Catch</button>
+          <button type="button" class="btn" id="fetchToss">Toss Again</button>
+        </div>
+      </section>
+
+      <section class="trial" aria-labelledby="raceTitle">
+        <h2 id="raceTitle">The Great Sky Race</h2>
+        <p>All six dragons launch from the stone perches. Cheer your dragon on and see who reaches the far spire first.</p>
+        <ol class="race-lanes" id="raceLanes" aria-label="Race lanes"></ol>
+        <div class="row-btns">
+          <button type="button" class="btn primary" id="raceBtn">Start the Race</button>
+        </div>
+        <p class="race-msg" id="raceMsg">The dragons are lining up at the stone perches.</p>
+      </section>
+    </div>
+
+    <section class="trial drills-wrap" aria-labelledby="drillTitle">
+      <h2 id="drillTitle">Training Drills</h2>
+      <p>Training costs energy and builds experience. Level up to watch your dragon grow stronger and closer to you.</p>
+      <div class="drills" id="drills"></div>
+    </section>
+  </section>
+
+  <!-- CODEX -->
+  <section class="view" id="view-codex" aria-labelledby="codexTitle" hidden>
+    <div class="view-head">
+      <p class="kicker">Chronicles</p>
+      <h1 id="codexTitle">Codex of the Reaches</h1>
+      <p class="sub">Every dragon in the valley, ranked by level and experience, with her story.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="standings">
+        <caption class="sr-only">Valley standings</caption>
+        <thead><tr><th scope="col">Dragon</th><th scope="col">Level</th><th scope="col">Experience</th><th scope="col">Bond</th><th scope="col">Race Wins</th></tr></thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+    </div>
+    <div class="lore" id="lore"></div>
+
+    <section class="elder-codex" aria-labelledby="elderCodexTitle">
+      <h2 id="elderCodexTitle">Elder Chronicles</h2>
+      <div id="elderCodexBody"></div>
+    </section>
+
+    <section class="settings" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Rider Settings</h2>
+      <form id="renameForm" class="rider-form">
+        <label for="renameInput">Rider name</label>
+        <div class="rider-row">
+          <input id="renameInput" type="text" maxlength="24" autocomplete="off">
+          <button type="submit" class="btn">Save Name</button>
+        </div>
+      </form>
+      <div class="row-btns">
+        <button type="button" class="btn" id="restoreBtn">Restore Purchases</button>
+        <button type="button" class="btn danger" id="resetBtn">Reset Progress</button>
+      </div>
+      <nav class="legal-links" aria-label="Dragon World information">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Use</a>
+        <a href="support.html">Support</a>
+        <a href="marketing.html">About Dragon World</a>
+      </nav>
+    </section>
+  </section>
+</main>
+
+<!-- PAYWALL -->
+<div class="pw-overlay" id="paywall" hidden>
+  <div class="paywall" role="dialog" aria-modal="true" aria-labelledby="pwTitle" aria-describedby="pwDesc">
+    <button type="button" class="pw-close" id="pwClose" aria-label="Close Elder Realms Unlock">Close</button>
+    <div class="pw-art" aria-hidden="true"><img src="img/voltra.webp" alt=""></div>
+    <p class="kicker">Optional Unlock</p>
+    <h2 id="pwTitle">Elder Realms Unlock</h2>
+    <p id="pwDesc">The full sanctuary, the Valley Twilight flight, every trial, and the Codex are free. The Elder Realms Unlock adds three optional extras.</p>
+    <ul class="pw-list">
+      <li>Obsidian Caldera, a night flight above glowing lava rivers</li>
+      <li>Stormspire, a flight through violet lightning skies</li>
+      <li>The Elder Chronicles, three longer dragon legends in the Codex</li>
+    </ul>
+    <p class="pw-price"><span class="pw-amount" id="pwPrice">$2.99</span><span class="pw-once">One-Time Purchase</span></p>
+    <p class="pw-note">Pay once. Not a subscription, no renewal.</p>
+    <button type="button" class="btn primary pw-buy" id="pwBuy">Unlock for <span id="pwBuyPrice">$2.99</span></button>
+    <button type="button" class="btn pw-restore" id="pwRestore">Restore Purchases</button>
+    <p class="pw-status" id="pwStatus" role="status" aria-live="polite"></p>
+    <nav class="pw-links" aria-label="Purchase policies">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Apple Standard EULA</a>
+    </nav>
+  </div>
+</div>
+
+<script src="vendor-capacitor.js"></script>
+<script src="premium.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

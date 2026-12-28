@@ -1,0 +1,9 @@
+{
+  "appId": "com.dragonworld.app",
+  "appName": "Dragon World",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b0908"
+  }
+}
