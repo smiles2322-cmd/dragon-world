@@ -66,6 +66,33 @@ jobs:
           echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
           echo "Installed signing certificate and profile: $PROFILE_NAME ($PROFILE_UUID)"
 
+      - name: Select Xcode 27 / iOS 27 SDK (or the newest Xcode installed)
+        run: |
+          set -euo pipefail
+          echo "Installed Xcode versions:"
+          ls -d /Applications/Xcode*.app || true
+          CHOSEN=""
+          if [ -d "/Applications/Xcode_27.app" ]; then
+            CHOSEN="/Applications/Xcode_27.app"
+          else
+            # Newest versioned Xcode on the runner (sort -V orders 26.x before 27.x).
+            CHOSEN="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1 || true)"
+          fi
+          if [ -z "$CHOSEN" ] && [ -d "/Applications/Xcode.app" ]; then
+            CHOSEN="/Applications/Xcode.app"
+          fi
+          if [ -n "$CHOSEN" ]; then
+            sudo xcode-select -s "$CHOSEN/Contents/Developer"
+            echo "Selected $CHOSEN"
+          fi
+          xcodebuild -version
+          SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iPhoneOS SDK: $SDK"
+          case "$SDK" in
+            27*|28*|29*) echo "SDK $SDK meets the iOS 27 SDK requirement." ;;
+            *) echo "::warning::iPhoneOS SDK $SDK is older than iOS 27. Uploads may receive TMS-90725 once the April 2027 requirement applies." ;;
+          esac
+
       - name: Archive iOS app
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
